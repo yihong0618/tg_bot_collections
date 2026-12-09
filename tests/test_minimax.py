@@ -178,7 +178,7 @@ class MiniMaxTests(unittest.TestCase):
         minimax.minimax_player_dict.clear()
         minimax.minimax_pro_player_dict.clear()
 
-    def configure(self, protocol, model=None, base=None):
+    def configure(self, protocol, model=None, base=None, effort=None):
         env = {
             "TELEGRAM_BOT_TOKEN": "test",
             "MINIMAX_API_KEY": "test",
@@ -186,6 +186,8 @@ class MiniMaxTests(unittest.TestCase):
         }
         if model is not None:
             env["MINIMAX_MODEL"] = model
+        if effort is not None:
+            env["MINIMAX_REASONING_EFFORT"] = effort
         if base is not None:
             env["MINIMAX_BASE_URL"] = base
         with patch.dict(os.environ, env, clear=True):
@@ -220,7 +222,7 @@ class MiniMaxTests(unittest.TestCase):
 
     def test_default_and_explicit_models_at_http_boundary(self):
         for protocol in ("openai", "anthropic"):
-            for model in (None, "MiniMax-M3", "MiniMax-M2.7", "custom-model"):
+            for model in (None, "MiniMax-M4", "MiniMax-M3", "MiniMax-M2.7", "custom-model"):
                 suffix = "/v1" if protocol == "openai" else "/anthropic"
                 for base in (
                     None,
@@ -266,6 +268,27 @@ class MiniMaxTests(unittest.TestCase):
                                 "reasoning_split",
                             ):
                                 self.assertNotIn(key, body)
+
+    def test_m4_reasoning_effort_at_http_boundary(self):
+        messages = [{"role": "user", "content": "hello"}]
+        for protocol in ("openai", "anthropic"):
+            for effort in ("low", "medium", "high", "xhigh", "max"):
+                with self.subTest(protocol=protocol, effort=effort):
+                    self.configure(protocol, "MiniMax-M4", effort=effort)
+                    minimax._complete(messages)
+                    minimax._stream(messages, Mock(), "MiniMax", Mock())
+                    for _, body in self.requests[-2:]:
+                        self.assertEqual(body["model"], "MiniMax-M4")
+                        if protocol == "openai":
+                            self.assertEqual(body["reasoning_effort"], effort)
+                            self.assertNotIn("output_config", body)
+                        else:
+                            self.assertEqual(body["output_config"], {"effort": effort})
+                            self.assertNotIn("reasoning_effort", body)
+            self.configure(protocol, "MiniMax-M3", effort="low")
+            minimax._complete(messages)
+            self.assertNotIn("output_config", self.requests[-1][1])
+            self.assertNotIn("reasoning_effort", self.requests[-1][1])
 
     def test_history_tools_and_images_survive_http_serialization(self):
         for protocol in ("openai", "anthropic"):
