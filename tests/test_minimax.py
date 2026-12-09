@@ -222,7 +222,13 @@ class MiniMaxTests(unittest.TestCase):
 
     def test_default_and_explicit_models_at_http_boundary(self):
         for protocol in ("openai", "anthropic"):
-            for model in (None, "MiniMax-M4", "MiniMax-M3", "MiniMax-M2.7", "custom-model"):
+            for model in (
+                None,
+                "MiniMax-M4",
+                "MiniMax-M3",
+                "MiniMax-M2.7",
+                "custom-model",
+            ):
                 suffix = "/v1" if protocol == "openai" else "/anthropic"
                 for base in (
                     None,
