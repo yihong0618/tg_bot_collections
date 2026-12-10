@@ -73,7 +73,9 @@ Optional web search support:
 3. use `minimax: ${message}` or `/minimax_pro ${message}` to ask
 
 The handler defaults to `MiniMax-M3.1-Flash` and the global OpenAI-compatible API.
-Set `MINIMAX_MODEL=MiniMax-M3` to use MiniMax-M3. Existing explicit model settings,
+Set `MINIMAX_MODEL=MiniMax-M4` to use M4. For M4 and M3.1 Flash,
+`MINIMAX_REASONING_EFFORT` accepts `low`, `medium`, `high`, `xhigh`, or `max`.
+Leave it unset to use the provider default. Existing explicit model settings,
 including custom or legacy model IDs, are passed through unchanged. Flash uses
 its default adaptive thinking and effort; reasoning is preserved in conversation
 history. Select an API type and endpoint with the following environment variables:

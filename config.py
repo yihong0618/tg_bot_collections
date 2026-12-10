@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     minimax_api_key: str | None = None
     minimax_model: str = "MiniMax-M3.1-Flash"
     minimax_api_type: Literal["openai", "anthropic"] = "openai"
+    minimax_reasoning_effort: (
+        Literal["low", "medium", "high", "xhigh", "max"] | None
+    ) = None
     minimax_base_url: str | None = None
 
     google_gemini_api_key: str | None = None

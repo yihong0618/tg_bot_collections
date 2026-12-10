@@ -44,6 +44,15 @@ def _anthropic_text(content: list[Any]) -> str:
     )
 
 
+def _reasoning_options() -> dict[str, Any] | None:
+    effort = settings.minimax_reasoning_effort
+    if effort is None or MINIMAX_MODEL not in {"MiniMax-M4", "MiniMax-M3.1-Flash"}:
+        return None
+    if settings.minimax_api_type == "anthropic":
+        return {"output_config": {"effort": effort}}
+    return {"reasoning_effort": effort}
+
+
 def _complete(messages: list[dict[str, Any]]) -> tuple[str, dict[str, Any]]:
     if client is None:
         raise RuntimeError("MiniMax API key is not configured")
@@ -52,6 +61,7 @@ def _complete(messages: list[dict[str, Any]]) -> tuple[str, dict[str, Any]]:
             messages=messages,
             max_tokens=4096,
             model=MINIMAX_MODEL,
+            extra_body=_reasoning_options(),
         )
         return _anthropic_text(response.content), {
             "role": response.role,
@@ -62,6 +72,7 @@ def _complete(messages: list[dict[str, Any]]) -> tuple[str, dict[str, Any]]:
         messages=messages,
         max_tokens=4096,
         model=MINIMAX_MODEL,
+        extra_body=_reasoning_options(),
     )
     message = response.choices[0].message
     return message.content or "", message.model_dump(exclude_none=True)
@@ -84,6 +95,7 @@ def _stream(
             messages=messages,
             max_tokens=8192,
             model=MINIMAX_MODEL,
+            extra_body=_reasoning_options(),
             stream=True,
         ) as stream:
             for event in stream:
@@ -123,6 +135,7 @@ def _stream(
         messages=messages,
         max_tokens=8192,
         model=MINIMAX_MODEL,
+        extra_body=_reasoning_options(),
         stream=True,
     )
     reasoning = ""
